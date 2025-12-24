@@ -1,0 +1,138 @@
+<div class="container">
+    <div id="start-screen" onclick="startExperience()">
+        <div class="big-heart">💗</div>
+        <p class="touch-text">Touch this cute heart... ✨</p>
+    </div>
+
+    <div id="side-messages" class="hidden">
+        <p class="msg-item">I love your eyes.. 🥺❤️</p>
+        <p class="msg-item">I love your smile.. ✨💖</p>
+        <p class="msg-item">I love your lips of taste.. 💋❤️</p>
+        <p class="msg-item">I love everything about you.. 🫂😘</p>
+    </div>
+
+    <canvas id="loveCanvas"></canvas>
+
+    <div id="next-step" class="hidden" onclick="showFinalSorry()">
+        <div class="next-heart">❤️</div>
+        <p class="touch-text">Touch this for next one.. 🥺</p>
+    </div>
+
+    <div id="final-sorry-overlay" class="hidden">
+        <div id="sorry-box">
+            <h1 id="sorry-title"></h1>
+            <p id="sorry-desc"></p>
+        </div>
+    </div>
+</div>
+body {
+    margin: 0; overflow: hidden; background: #000;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.container { width: 100vw; height: 100vh; position: relative; }
+
+#start-screen, #next-step { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; z-index: 100; cursor: pointer;
+}
+
+.big-heart, .next-heart { font-size: 80px; animation: pulse 1.5s infinite; }
+
+.touch-text { color: white; margin-top: 10px; font-size: 1.2rem; }
+
+#side-messages { position: absolute; top: 20px; left: 20px; z-index: 50; }
+
+.msg-item { opacity: 0; transform: translateX(-30px); transition: 1.5s; color: #ffb7c5; margin: 15px 0; font-weight: bold; }
+
+.show-msg { opacity: 1 !important; transform: translateX(0) !important; }
+
+canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; }
+
+.hidden { display: none !important; }
+
+#final-sorry-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center;
+    z-index: 200; background: rgba(0,0,0,0.9); text-align: center;
+}
+
+#sorry-box { padding: 20px; }
+
+.falling-sorry {
+    position: absolute; color: white; font-weight: bold;
+    pointer-events: none; animation: fallDown 3s linear forwards; z-index: 250;
+}
+
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes fallDown { to { transform: translateY(110vh); opacity: 0; } }
+
+let canvas, ctx;
+
+function startExperience() {
+    // Canvas එක සකස් කිරීම
+    canvas = document.getElementById('loveCanvas');
+    ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // මුල් තිරය සැඟවීම
+    document.getElementById('start-screen').classList.add('hidden');
+    
+    // පණිවිඩ පෙන්වීම
+    document.getElementById('side-messages').classList.remove('hidden');
+    const items = document.querySelectorAll('.msg-item');
+    items.forEach((item, i) => {
+        setTimeout(() => item.classList.add('show-msg'), i * 2000);
+    });
+
+    // ගහ හැදීම
+    setTimeout(() => drawTree(canvas.width/2, canvas.height - 50, 70, -90, 8), 500);
+
+    // ඊළඟ Heart එක පෙන්වීම
+    setTimeout(() => {
+        document.getElementById('next-step').classList.remove('hidden');
+    }, 9000);
+}
+
+function drawTree(x, y, len, angle, width) {
+    ctx.beginPath(); ctx.save();
+    ctx.strokeStyle = "#ffb7c5"; ctx.lineWidth = width;
+    ctx.translate(x, y); ctx.rotate(angle * Math.PI/180);
+    ctx.moveTo(0,0); ctx.lineTo(0, -len); ctx.stroke();
+
+    if (len < 10) {
+        ctx.font = "14px serif"; ctx.fillText("❤️", -5, -len);
+        ctx.restore(); return;
+    }
+
+    setTimeout(() => {
+        drawTree(0, -len, len*0.75, angle-22, width*0.7);
+        drawTree(0, -len, len*0.75, angle+22, width*0.7);
+    }, 300);
+    ctx.restore();
+}
+
+function showFinalSorry() {
+    document.getElementById('next-step').classList.add('hidden');
+    const overlay = document.getElementById('final-sorry-overlay');
+    overlay.classList.remove('hidden');
+
+    // Sorry වැස්ස
+    let count = 0;
+    const interval = setInterval(() => {
+        const s = document.createElement('div');
+        s.className = 'falling-sorry';
+        s.innerHTML = "SORRY";
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.top = "-50px";
+        s.style.fontSize = (Math.random() * 20 + 15) + "px";
+        document.body.appendChild(s);
+        count++;
+        if(count > 60) clearInterval(interval);
+    }, 150);
+
+    document.getElementById('sorry-title').innerHTML = "<h1 style='color:#ff4d6d'>SORRY SORRY SORRY! 😭❤️</h1>";
+    document.getElementById('sorry-desc').innerHTML = "<p style='color:white; font-size:1.2rem'>Sorry bby, and forgive me for everything thing 😭🙌🏻</p>";
+}
